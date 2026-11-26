@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, ${mode})}">
+<head><title>Deposit / Withdraw | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head">
+    <h1 th:text="${mode == 'deposit'} ? 'Deposit Money' : 'Withdraw Money'">Deposit</h1>
+    <p th:text="${mode == 'deposit'} ? 'Add simulated money to an account.' : 'Take simulated cash from an account. Account rules apply.'">Add</p>
+  </div>
+  <div class="alert alert-info" th:if="${#lists.isEmpty(accounts)}">There are no active accounts yet. <a th:href="@{/manage/new}">Create an account</a> first.</div>
+  <div class="panel" style="max-width: 620px" th:unless="${#lists.isEmpty(accounts)}">
+    <form method="post" novalidate id="cashForm"
+          th:action="${mode == 'deposit'} ? @{/deposit} : @{/withdraw}"
+          th:attr="data-confirm-title=${mode == 'deposit'} ? 'Confirm deposit' : 'Confirm withdrawal',
+                   data-confirm-button=${mode == 'deposit'} ? 'Deposit' : 'Withdraw'">
+      <div class="mb-3"><label class="form-label" for="accountId">Account</label>
+        <select class="form-select" id="accountId" name="accountId" required data-summary data-label="Account">
+          <option value="">Select an account...</option>
+          <option th:each="a : ${accounts}" th:value="${a.accountId}"
+                  th:selected="${(keepAccount ?: selectedId) != null and (keepAccount ?: selectedId) == a.accountId}"
+                  th:text="${a.accountNumber + ' - ' + a.customer.fullName + ' (' + a.accountType.label + ')'}"
+                  th:attr="data-detail=${'Current balance ' + @fmt.money(a.balance)}">0000000000</option>
+        </select>
+        <div class="invalid-feedback">Please select an account.</div></div>
+      <div class="mb-3"><label class="form-label" for="amount">Amount</label>
+        <div class="input-group"><span class="input-group-text">&#8369;</span>
+          <input class="form-control" type="number" step="0.01" min="0.01" id="amount" name="amount" required inputmode="decimal"
+                 th:value="${keepAmount}" data-summary data-label="Amount" data-money>
+          <div class="invalid-feedback">Enter an amount greater than zero (max 2 decimals).</div></div></div>
+      <p class="small text-muted" th:if="${mode == 'withdraw'}">Savings accounts must keep a minimum balance and have a lower per-withdrawal limit than checking accounts. See Settings for the current rules.</p>
+      <button class="btn btn-primary" type="submit" th:text="${mode == 'deposit'} ? 'Review deposit' : 'Review withdrawal'">Review</button>
+    </form>
+  </div>
+</section>
+</body>
+</html>

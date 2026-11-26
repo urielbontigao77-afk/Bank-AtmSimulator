@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'transfer')}">
+<head><title>Transfer Funds | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head"><h1>Transfer Funds</h1><p>Move simulated money between two active accounts.</p></div>
+  <div class="alert alert-info" th:if="${#lists.size(accounts) lt 2}">You need at least two active accounts to make a transfer. <a th:href="@{/manage/new}">Create an account</a>.</div>
+  <div class="panel" style="max-width: 620px" th:unless="${#lists.size(accounts) lt 2}">
+    <form method="post" novalidate id="transferForm" th:action="@{/transfer}"
+          data-confirm-title="Confirm transfer" data-confirm-button="Transfer">
+      <div class="mb-3"><label class="form-label" for="sourceId">From (source account)</label>
+        <select class="form-select" id="sourceId" name="sourceId" required data-summary data-label="From">
+          <option value="">Select the source account...</option>
+          <option th:each="a : ${accounts}" th:value="${a.accountId}"
+                  th:selected="${(keepSource ?: sourceId) != null and (keepSource ?: sourceId) == a.accountId}"
+                  th:text="${a.accountNumber + ' - ' + a.customer.fullName + ' (' + a.accountType.label + ')'}"
+                  th:attr="data-detail=${'Available balance ' + @fmt.money(a.balance)}">0000000000</option>
+        </select><div class="invalid-feedback">Please select the source account.</div></div>
+      <div class="mb-3"><label class="form-label" for="destinationId">To (destination account)</label>
+        <select class="form-select" id="destinationId" name="destinationId" required data-summary data-label="To">
+          <option value="">Select the destination account...</option>
+          <option th:each="a : ${accounts}" th:value="${a.accountId}"
+                  th:selected="${keepDestination != null and keepDestination == a.accountId}"
+                  th:text="${a.accountNumber + ' - ' + a.customer.fullName + ' (' + a.accountType.label + ')'}"
+                  th:attr="data-detail=${'Current balance ' + @fmt.money(a.balance)}">0000000000</option>
+        </select><div class="invalid-feedback">Choose a destination that differs from the source.</div></div>
+      <div class="mb-3"><label class="form-label" for="amount">Amount</label>
+        <div class="input-group"><span class="input-group-text">&#8369;</span>
+          <input class="form-control" type="number" step="0.01" min="0.01" id="amount" name="amount" required inputmode="decimal"
+                 th:value="${keepAmount}" data-summary data-label="Amount" data-money>
+          <div class="invalid-feedback">Enter an amount greater than zero (max 2 decimals).</div></div></div>
+      <button class="btn btn-primary" type="submit">Review transfer</button>
+    </form>
+  </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'reports')}">
+<head><title>Reports | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1>Reports</h1><p>Transaction totals use the date range; account figures show the current state.</p></div>
+    <button class="btn btn-outline-primary no-print" type="button" data-print><i class="bi bi-printer"></i> Print</button></div>
+
+  <div class="panel mb-3 no-print">
+    <form method="get" th:action="@{/reports}" class="row g-2 align-items-end">
+      <div class="col-6 col-md-2"><label class="form-label small">From</label><input class="form-control" type="date" name="from" th:value="${from}"></div>
+      <div class="col-6 col-md-2"><label class="form-label small">To</label><input class="form-control" type="date" name="to" th:value="${to}"></div>
+      <div class="col-6 col-md-3"><label class="form-label small">Sort accounts by</label>
+        <select class="form-select" name="sort">
+          <option value="created" th:selected="${sort == 'created'}">Date created</option>
+          <option value="name" th:selected="${sort == 'name'}">Account holder</option>
+          <option value="number" th:selected="${sort == 'number'}">Account number</option>
+          <option value="type" th:selected="${sort == 'type'}">Account type</option>
+          <option value="status" th:selected="${sort == 'status'}">Status</option>
+          <option value="balance" th:selected="${sort == 'balance'}">Balance</option></select></div>
+      <div class="col-6 col-md-2"><label class="form-label small">Order</label>
+        <select class="form-select" name="dir"><option value="asc" th:selected="${dir != 'desc'}">Ascending</option>
+          <option value="desc" th:selected="${dir == 'desc'}">Descending</option></select></div>
+      <div class="col-12 col-md-3 d-flex gap-2"><button class="btn btn-primary flex-fill" type="submit">Generate</button>
+        <a class="btn btn-light" th:href="@{/reports}">Reset</a></div>
+    </form>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Total deposits</div><div class="stat-value" th:text="${@fmt.money(report.totalDeposits)}">0</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Total withdrawals</div><div class="stat-value" th:text="${@fmt.money(report.totalWithdrawals)}">0</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Total transfers</div><div class="stat-value" th:text="${@fmt.money(report.totalTransfers)}">0</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-label">Accounts</div>
+      <div class="stat-value"><span th:text="${report.activeAccounts}">0</span> active</div>
+      <div class="stat-sub"><span th:text="${report.inactiveAccounts}">0</span> inactive &middot; balance <span th:text="${@fmt.money(report.totalBalance)}">0</span></div></div></div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-lg-7"><div class="panel h-100"><h2>Transaction summary</h2>
+      <div class="small text-muted mb-2" th:if="${report.from != null or report.to != null}">
+        Range: <span th:text="${report.from != null ? @fmt.date(report.from) : 'start'}">start</span> to
+        <span th:text="${report.to != null ? @fmt.date(report.to) : 'today'}">end</span></div>
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Type</th><th class="text-end">Count</th><th class="text-end">Total</th></tr></thead>
+        <tbody><tr th:each="e : ${report.transactionSummary}">
+          <td th:text="${e.key.label}">Deposit</td><td class="text-end" th:text="${e.value.count}">0</td>
+          <td class="text-end" th:text="${@fmt.money(e.value.totalAmount)}">0</td></tr></tbody></table></div>
+      <p class="small text-muted mt-2 mb-0">Total transfers counts "Transfer Sent" only, so each transfer is counted once.</p></div></div>
+    <div class="col-lg-5"><div class="panel h-100"><h2>Balances by account type</h2>
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Type</th><th class="text-end">Accounts</th><th class="text-end">Balance</th></tr></thead>
+        <tbody><tr th:each="e : ${report.accountSummary}">
+          <td th:text="${e.key.label}">Savings</td><td class="text-end" th:text="${e.value.count}">0</td>
+          <td class="text-end" th:text="${@fmt.money(e.value.totalBalance)}">0</td></tr></tbody></table></div></div></div>
+  </div>
+
+  <div class="panel"><h2>Account balances</h2>
+    <div class="table-responsive"><table class="table table-hover mb-0">
+      <thead><tr><th>Account no.</th><th>Holder</th><th>Type</th><th>Status</th><th>Created</th><th class="text-end">Balance</th></tr></thead>
+      <tbody>
+        <tr th:each="a : ${report.accounts}"><td class="mono" th:text="${a.accountNumber}">0</td>
+          <td th:text="${a.customer.fullName}">Name</td><td th:text="${a.accountType.label}">Savings</td>
+          <td th:text="${a.status.label}">Active</td><td th:text="${@fmt.date(a.createdAt.toLocalDate())}">date</td>
+          <td class="text-end" th:text="${@fmt.money(a.balance)}">0</td></tr>
+        <tr th:if="${#lists.isEmpty(report.accounts)}"><td colspan="6" class="empty">No accounts yet.</td></tr>
+      </tbody></table></div></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'manage')}">
+<head><title>Account Management | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head d-flex flex-wrap justify-content-between align-items-start gap-2">
+    <div><h1>Account Management</h1><p>Create accounts, edit contact details, deactivate or reactivate.</p></div>
+    <a class="btn btn-primary" th:href="@{/manage/new}"><i class="bi bi-person-plus"></i> Create account</a>
+  </div>
+  <div class="panel mb-3">
+    <form method="get" th:action="@{/manage}" class="row g-2">
+      <div class="col-12 col-md"><input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search by account number or account holder"></div>
+      <div class="col-auto"><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+        <a class="btn btn-light" th:href="@{/manage}">Clear</a></div>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Account no.</th><th>Holder</th><th>Type</th><th>Status</th><th class="text-end">Balance</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        <tr th:each="a : ${accounts}">
+          <td class="mono" th:text="${a.accountNumber}">0000000000</td>
+          <td th:text="${a.customer.fullName}">Name</td>
+          <td th:text="${a.accountType.label}">Savings</td>
+          <td><span class="badge" th:classappend="${a.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${a.status.label}">Active</span></td>
+          <td class="text-end" th:text="${@fmt.money(a.balance)}">0</td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/accounts/{id}(id=${a.accountId})}">View</a>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/manage/{id}/edit(id=${a.accountId})}">Edit</a>
+            <form th:if="${a.active}" class="d-inline" method="post" th:action="@{/manage/{id}/deactivate(id=${a.accountId})}"
+                  data-confirm-title="Deactivate this account?" data-confirm-button="Deactivate"
+                  th:attr="data-confirm-text=${'Account ' + a.accountNumber + ' (' + a.customer.fullName + ') will no longer be able to deposit, withdraw or transfer.'}">
+              <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button></form>
+            <form th:unless="${a.active}" class="d-inline" method="post" th:action="@{/manage/{id}/activate(id=${a.accountId})}"
+                  data-confirm-title="Reactivate this account?" data-confirm-button="Reactivate"
+                  th:attr="data-confirm-text=${'Account ' + a.accountNumber + ' will be able to make transactions again.'}">
+              <button class="btn btn-sm btn-outline-success" type="submit">Reactivate</button></form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(accounts)}"><td colspan="6" class="empty">No accounts found.</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+</body>
+</html>

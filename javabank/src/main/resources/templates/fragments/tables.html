@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="txTable(rows)">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Reference</th><th>Account</th><th>Type</th><th class="text-end">Amount</th><th>Date &amp; time</th><th>Status</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr th:each="t : ${rows}">
+          <td th:text="${t.transactionId}">1</td>
+          <td><a class="mono" th:href="@{/receipt/{r}(r=${t.referenceNumber})}" th:text="${t.referenceNumber}">REF</a></td>
+          <td class="mono" th:text="${t.accountNumber}">0000000000</td>
+          <td><span class="badge" th:classappend="${t.type.credit} ? 'text-bg-success' : 'text-bg-danger'" th:text="${t.type.label}">Deposit</span></td>
+          <td class="text-end" th:classappend="${t.type.credit} ? 'amount-in' : 'amount-out'"
+              th:text="${(t.type.credit ? '+' : '-') + @fmt.money(t.amount)}">+0.00</td>
+          <td th:text="${@fmt.dateTime(t.createdAt)}">date</td>
+          <td><span class="badge text-bg-light border" th:text="${t.status.label}">Completed</span></td>
+          <td th:text="${t.description}">desc</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="empty">No transactions found.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

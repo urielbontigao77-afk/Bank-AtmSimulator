@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'accounts')}">
+<head><title>My Accounts | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head"><h1>My Accounts</h1><p>Search and view simulated accounts.</p></div>
+  <div class="panel mb-3">
+    <form method="get" th:action="@{/accounts}" class="row g-2">
+      <div class="col-12 col-md"><input class="form-control" type="search" name="q" th:value="${q}" placeholder="Search by account number or account holder"></div>
+      <div class="col-auto"><button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+        <a class="btn btn-light" th:href="@{/accounts}">Clear</a></div>
+      <div class="col-auto"><a class="btn btn-outline-primary" th:href="@{/manage/new}"><i class="bi bi-person-plus"></i> New account</a></div>
+    </form>
+  </div>
+  <div class="panel">
+    <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+      <thead><tr><th>Account no.</th><th>Holder</th><th>Type</th><th>Status</th><th class="text-end">Balance</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="a : ${accounts}">
+          <td class="mono" th:text="${a.accountNumber}">0000000000</td>
+          <td th:text="${a.customer.fullName}">Name</td>
+          <td th:text="${a.accountType.label}">Savings</td>
+          <td><span class="badge" th:classappend="${a.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${a.status.label}">Active</span></td>
+          <td class="text-end fw-semibold" th:text="${@fmt.money(a.balance)}">0</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" th:href="@{/accounts/{id}(id=${a.accountId})}">View</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(accounts)}"><td colspan="6" class="empty">No accounts found. <a th:href="@{/manage/new}">Create one</a>.</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+</body>
+</html>

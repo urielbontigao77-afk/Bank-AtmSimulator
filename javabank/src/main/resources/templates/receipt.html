@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'history')}">
+<head><title>Receipt | JavaBank</title></head>
+<body>
+<section>
+  <div class="receipt panel">
+    <div class="text-center mb-3">
+      <div class="fs-4 fw-bold" style="color: var(--navy)"><i class="bi bi-bank2"></i> JavaBank</div>
+      <div class="sim">TRANSACTION RECEIPT &middot; SIMULATION ONLY</div></div>
+    <dl class="row mb-0">
+      <dt class="col-5">Reference</dt><dd class="col-7 mono" th:text="${reference}">REF</dd>
+      <dt class="col-5">Date &amp; time</dt><dd class="col-7" th:text="${@fmt.dateTime(first.createdAt)}">date</dd>
+      <dt class="col-5">Status</dt><dd class="col-7" th:text="${first.status.label}">Completed</dd>
+    </dl>
+    <div class="receipt-row" th:each="t : ${rows}">
+      <dl class="row mb-0">
+        <dt class="col-5">Type</dt><dd class="col-7" th:text="${t.type.label}">Deposit</dd>
+        <dt class="col-5">Account</dt><dd class="col-7 mono" th:text="${t.accountNumber}">0000000000</dd>
+        <dt class="col-5">Amount</dt><dd class="col-7 fw-bold" th:text="${@fmt.money(t.amount)}">0</dd>
+        <dt class="col-5">Balance after</dt><dd class="col-7" th:text="${@fmt.money(t.balanceAfter)}">0</dd>
+        <dt class="col-5">Description</dt><dd class="col-7" th:text="${t.description}">desc</dd>
+      </dl>
+    </div>
+    <p class="text-center small text-muted mt-4 mb-0">Fictional accounts and simulated money. Not a real financial record.</p>
+  </div>
+  <div class="d-flex flex-wrap justify-content-center gap-2 mt-3 no-print">
+    <button class="btn btn-primary" type="button" data-print><i class="bi bi-printer"></i> Print receipt</button>
+    <a class="btn btn-outline-primary" th:href="@{/history}">Transaction history</a>
+    <a class="btn btn-outline-primary" th:href="@{/}">Dashboard</a>
+  </div>
+</section>
+</body>
+</html>

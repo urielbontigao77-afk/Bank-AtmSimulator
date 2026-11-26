@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'settings')}">
+<head><title>Settings | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head"><h1>Settings</h1><p>System information and the account rules currently in force (read-only).</p></div>
+  <div class="alert alert-warning"><strong>Simulation only.</strong> JavaBank is an educational project. It uses fictional customers and simulated money,
+    does not connect to any bank, and never asks for real PINs, cards or credentials.</div>
+  <div class="row g-3">
+    <div class="col-lg-6"><div class="panel h-100"><h2>Account rules</h2>
+      <div class="table-responsive"><table class="table mb-0">
+        <thead><tr><th>Rule</th><th class="text-end">Savings</th><th class="text-end">Checking</th></tr></thead>
+        <tbody><tr><td>Minimum balance</td><td class="text-end" th:text="${@fmt.money(savingsMin)}">0</td><td class="text-end" th:text="${@fmt.money(checkingMin)}">0</td></tr>
+          <tr><td>Max withdrawal per transaction</td><td class="text-end" th:text="${@fmt.money(savingsLimit)}">0</td><td class="text-end" th:text="${@fmt.money(checkingLimit)}">0</td></tr></tbody></table></div>
+      <p class="small text-muted mt-2 mb-0">These rules also apply to the source account of a transfer.</p></div></div>
+    <div class="col-lg-6"><div class="panel h-100"><h2>System</h2>
+      <dl class="row mb-0">
+        <dt class="col-5">Application</dt><dd class="col-7">JavaBank ATM Simulator 1.0.0</dd>
+        <dt class="col-5">Java version</dt><dd class="col-7" th:text="${javaVersion}">21</dd>
+        <dt class="col-5">Database</dt><dd class="col-7 mono" th:text="${dbUrl}">jdbc:sqlite:data/javabank.db</dd>
+        <dt class="col-5">Currency</dt><dd class="col-7">&#8369; (simulated)</dd>
+      </dl></div></div>
+  </div>
+</section>
+</body>
+</html>

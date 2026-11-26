@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'history')}">
+<head><title>Transaction History | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head"><h1>Transaction History</h1><p>Every recorded transaction. Open a reference to see or print its receipt.</p></div>
+  <div class="panel mb-3">
+    <form method="get" th:action="@{/history}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-3"><label class="form-label small">Reference number</label>
+        <input class="form-control" name="ref" th:value="${ref}" placeholder="e.g. DEP-2026"></div>
+      <div class="col-6 col-md-2"><label class="form-label small">Account number</label>
+        <input class="form-control" name="account" th:value="${account}"></div>
+      <div class="col-6 col-md-2"><label class="form-label small">Type</label>
+        <select class="form-select" name="type"><option value="">All types</option>
+          <option th:each="t : ${types}" th:value="${t.name()}" th:text="${t.label}" th:selected="${type == t.name()}">Deposit</option></select></div>
+      <div class="col-6 col-md-2"><label class="form-label small">Date</label>
+        <input class="form-control" type="date" name="date" th:value="${date}"></div>
+      <div class="col-6 col-md-1"><label class="form-label small">Sort</label>
+        <select class="form-select" name="sort"><option value="newest" th:selected="${sort != 'oldest'}">Newest</option>
+          <option value="oldest" th:selected="${sort == 'oldest'}">Oldest</option></select></div>
+      <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill" type="submit">Filter</button>
+        <a class="btn btn-light" th:href="@{/history}">Reset</a></div>
+    </form>
+  </div>
+  <div class="panel"><div th:replace="~{fragments/tables :: txTable(${rows})}"></div></div>
+</section>
+</body>
+</html>

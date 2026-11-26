@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: layout(~{::title}, ~{::section}, 'dashboard')}">
+<head><title>Dashboard | JavaBank</title></head>
+<body>
+<section>
+  <div class="page-head"><h1>Dashboard</h1><p>Overview of the JavaBank ATM Simulator, calculated from stored records.</p></div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="stat-label">Registered accounts</div>
+      <div class="stat-value" th:text="${stats.totalAccounts}">0</div>
+      <div class="stat-sub"><span th:text="${stats.activeAccounts}">0</span> active &middot; <span th:text="${stats.inactiveAccounts}">0</span> inactive</div></div></div>
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="stat-label">Total simulated balance</div>
+      <div class="stat-value" th:text="${@fmt.money(stats.totalBalance)}">0</div>
+      <div class="stat-sub">Across all accounts</div></div></div>
+    <div class="col-6 col-xl-4"><div class="stat-card"><div class="stat-label">Total deposits</div>
+      <div class="stat-value" th:text="${@fmt.money(stats.totalDeposits)}">0</div>
+      <div class="stat-sub"><span th:text="${stats.depositCount}">0</span> transactions</div></div></div>
+    <div class="col-6 col-xl-6"><div class="stat-card"><div class="stat-label">Total withdrawals</div>
+      <div class="stat-value" th:text="${@fmt.money(stats.totalWithdrawals)}">0</div>
+      <div class="stat-sub"><span th:text="${stats.withdrawalCount}">0</span> transactions</div></div></div>
+    <div class="col-12 col-xl-6"><div class="stat-card"><div class="stat-label">Total transfers</div>
+      <div class="stat-value" th:text="${@fmt.money(stats.totalTransfers)}">0</div>
+      <div class="stat-sub"><span th:text="${stats.transferCount}">0</span> transfers</div></div></div>
+  </div>
+
+  <div class="panel mb-4 quick-actions">
+    <h2>Quick actions</h2>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" th:href="@{/manage/new}"><i class="bi bi-person-plus"></i> Create Account</a>
+      <a class="btn btn-outline-primary" th:href="@{/deposit}"><i class="bi bi-box-arrow-in-down"></i> Deposit Money</a>
+      <a class="btn btn-outline-primary" th:href="@{/withdraw}"><i class="bi bi-box-arrow-up"></i> Withdraw Money</a>
+      <a class="btn btn-outline-primary" th:href="@{/transfer}"><i class="bi bi-arrow-left-right"></i> Transfer Funds</a>
+      <a class="btn btn-outline-primary" th:href="@{/history}"><i class="bi bi-clock-history"></i> View Transactions</a>
+    </div>
+  </div>
+
+  <div class="panel mb-4">
+    <h2>Account summary</h2>
+    <div class="table-responsive"><table class="table mb-0">
+      <thead><tr><th>Account type</th><th class="text-end">Accounts</th><th class="text-end">Total balance</th></tr></thead>
+      <tbody>
+        <tr th:each="e : ${stats.accountSummary}">
+          <td th:text="${e.key.label}">Savings</td>
+          <td class="text-end" th:text="${e.value.count}">0</td>
+          <td class="text-end" th:text="${@fmt.money(e.value.totalBalance)}">0</td></tr>
+      </tbody></table></div>
+  </div>
+
+  <div class="panel">
+    <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="mb-0">Recent transactions</h2>
+      <a th:href="@{/history}" class="small">View all</a></div>
+    <div th:replace="~{fragments/tables :: txTable(${stats.recentTransactions})}"></div>
+  </div>
+</section>
+</body>
+</html>
