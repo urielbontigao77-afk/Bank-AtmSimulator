@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: bank-atm-simulator-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./javabank/Dockerfile
+    dockerContext: ./javabank
+    healthCheckPath: /
