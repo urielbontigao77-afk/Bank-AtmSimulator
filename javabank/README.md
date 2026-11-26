@@ -4,6 +4,8 @@ Educational Bank/ATM **simulation** (fictional data only) built for a Java OOP g
 
 **Stack:** Java 25, Spring Boot 3.5, Spring MVC, JDBC, SQLite, Thymeleaf, Bootstrap 5, Maven, JUnit 5.
 
+**GitHub:** [View the project repository](https://github.com/urielbontigao77-afk/Bank-AtmSimulator).
+
 ## Run
     mvn spring-boot:run
     # open http://localhost:8080
